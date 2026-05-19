@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en" class="overflow-x-hidden">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrimaBeauty | Premium Beauty Salon Prague</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { 
+            overflow-x: hidden; 
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+        }
+        .font-display { font-family: 'Playfair Display', serif; }
+        
+        /* Preloader */
+        #preloader {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        #preloader.fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
+        .preloader-text {
+            font-size: 3rem;
+            color: #fff;
+            letter-spacing: 0.3em;
+            filter: blur(20px);
+            animation: blurClear 1.5s ease forwards;
+        }
+        @keyframes blurClear {
+            to { filter: blur(0px); }
+        }
+        
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+        
+        /* Data pulse animation */
+        @keyframes dataPulse {
+            0% { transform: translateX(-100%) translateY(100%); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateX(100vw) translateY(-100vh); opacity: 0; }
+        }
+        .data-pulse {
+            position: fixed;
+            font-family: 'Courier New', monospace;
+            font-size: 0.7rem;
+            color: #ff69b4;
+            text-shadow: 0 0 10px #ff69b4;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 5;
+            animation: dataPulse 4s linear infinite;
+        }
+        
+        /* Card 3D tilt */
+        .tilt-card {
+            transform-style: preserve-3d;
+            transition: transform 0.3s ease;
+        }
+        
+        /* Neon glow */
+        .neon-glow {
+            position: relative;
+            overflow: hidden;
+        }
+        .neon-glow::before {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 0; height: 0;
+            background: radial-gradient(circle, rgba(255,105,180,0.4) 0%, transparent 70%);
+            transform: translate(-50%, -50%);
+            transition: width 0.4s ease, height 0.4s ease;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .neon-glow:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        /* Grayscale to color */
+        .specialist-card {
+            filter: grayscale(100%);
+            transition: filter 0.5s ease, transform 0.3s ease;
+        }
+        .specialist-card:hover {
+            filter: grayscale(0%);
+            transform: translateY(-10px);
+        }
+        
+        /* Language switcher */
+        .lang-btn {
+            transition: all 0.3s ease;
+        }
+        .lang-btn.active {
+            color: #ff69b4;
+            border-bottom: 1px solid #ff69b4;
+        }
+        
+        /* Section styling */
+        .section-content {
+            position: relative;
+            z-index: 10;
+        }
+        
+        /* Map overlay */
+        .map-overlay {
+            background: linear-gradient(to bottom, #0a0a0a 0%, transparent 20%, transparent 80%, #0a0a0a 100%);
+            pointer-events: none;
+        }
+    </style>
+  <script data-arena-recording="true">(function(){
+"use strict";
+var SK="__arena_rec",RRWEB_CDN="https://cdn.jsdelivr.net/npm/rrweb@2.0.0-alpha.4/dist/rrweb.min.js";
+var MAX_RECORDING_MS=600000,MAX_RRWEB_EVENTS=30000,MAX_INTERACTIONS=5000,MAX_CURSOR_POINTS=10000,recStopped=false;
+var stored=null;try{var raw=sessionStorage.getItem(SK);if(raw)stored=JSON.parse(raw);}catch(ex){}
+var meta=stored?stored.m||null:null,rrwebEvents=stored?stored.r||[]:[],rrwebStarted=false,startTime=stored?stored.st||Date.now():Date.now();
+var interactions=stored?stored.i||[]:[],cursorPath=stored?stored.c||[]:[],lastCursorSample=0,lastScrollSample=0;
+var pageHeight=document.documentElement.scrollHeight;
+var viewport={width:window.innerWidth,height:window.innerHeight};
+function isCapped(){if(recStopped)return true;if(Date.now()-startTime>=MAX_RECORDING_MS){recStopped=true;return true;}return false;}
+function persist(){try{var d=JSON.stringify({r:rrwebEvents,i:interactions,c:cursorPath,m:meta,st:startTime});sessionStorage.setItem(SK,d);}catch(ex){rrwebEvents=rrwebEvents.slice(Math.floor(rrwebEvents.length/2));try{sessionStorage.setItem(SK,JSON.stringify({r:rrwebEvents,i:interactions,c:cursorPath,m:meta,st:startTime}));}catch(ex2){}}}
+setInterval(persist,5000);
+window.addEventListener("resize",function(){viewport={width:window.innerWidth,height:window.innerHeight};pageHeight=document.documentElement.scrollHeight;});
+document.addEventListener("click",function(e){if(isCapped()||interactions.length>=MAX_INTERACTIONS)return;var el=e.target;var tag=el.tagName?el.tagName.toLowerCase():"";var text=(el.textContent||"").trim().substring(0,80);var classes=el.className&&typeof el.className==="string"?el.className.substring(0,120):"";interactions.push({type:"click",t:Date.now()-startTime,x:Math.round(e.clientX),y:Math.round(e.clientY),element:{tag:tag,text:text,classes:classes}});},true);
+window.addEventListener("scroll",function(){if(isCapped()||interactions.length>=MAX_INTERACTIONS)return;var now=Date.now();if(now-lastScrollSample<200)return;lastScrollSample=now;var scrollY=Math.round(window.scrollY||window.pageYOffset||0);var depthPct=pageHeight>viewport.height?Math.min(100,Math.round(((scrollY+viewport.height)/pageHeight)*100)):100;interactions.push({type:"scroll",t:now-startTime,y:scrollY,depth_pct:depthPct});},{passive:true});
+document.addEventListener("mousemove",function(e){if(isCapped()||cursorPath.length>=MAX_CURSOR_POINTS)return;var now=Date.now();if(now-lastCursorSample<250)return;lastCursorSample=now;cursorPath.push([Math.round(e.clientX),Math.round(e.clientY),now-startTime]);},{passive:true});
+document.addEventListener("keydown",function(e){if(isCapped()||interactions.length>=MAX_INTERACTIONS)return;if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"))return;interactions.push({type:"keydown",t:Date.now()-startTime,key:e.key});},true);
+function buildAnalytics(){if(!meta)return null;var ph=document.documentElement.scrollHeight;var maxScroll=0,clickElements={},firstClick=null,firstScroll=null,totalDistance=0;for(var i=0;i<interactions.length;i++){var ev=interactions[i];if(ev.type==="scroll"){if(ev.depth_pct>maxScroll)maxScroll=ev.depth_pct;if(!firstScroll)firstScroll=ev.t;}if(ev.type==="click"){if(!firstClick)firstClick=ev.t;var key=ev.element.tag+":"+ev.element.text.substring(0,30);clickElements[key]=true;}}for(var j=1;j<cursorPath.length;j++){var dx=cursorPath[j][0]-cursorPath[j-1][0];var dy=cursorPath[j][1]-cursorPath[j-1][1];totalDistance+=Math.sqrt(dx*dx+dy*dy);}var duration=Date.now()-startTime;var clickHeatmap=[];for(var k=0;k<interactions.length;k++){if(interactions[k].type==="click")clickHeatmap.push([interactions[k].x,interactions[k].y]);}return{generation_id:meta.generationId,tournament_id:meta.tournamentId,started_at:new Date(startTime).toISOString(),ended_at:new Date().toISOString(),duration_ms:duration,viewport:viewport,page_height:ph,interactions:interactions,cursor_path:cursorPath,click_heatmap:clickHeatmap,summary:{total_clicks:clickHeatmap.length,total_scrolls:interactions.filter(function(e){return e.type==="scroll";}).length,max_scroll_depth_pct:maxScroll,unique_elements_clicked:Object.keys(clickElements).length,time_to_first_click_ms:firstClick,time_to_first_scroll_ms:firstScroll,cursor_distance_px:Math.round(totalDistance),active_time_ms:duration}};}
+function loadRrweb(){if(rrwebStarted)return;rrwebStarted=true;var s=document.createElement("script");s.src=RRWEB_CDN;s.onload=function(){var rec=(window.rrweb&&window.rrweb.record)||window.rrwebRecord;if(!rec)return;rec({emit:function(event){if(rrwebEvents.length>=MAX_RRWEB_EVENTS||isCapped())return;rrwebEvents.push(event);}});};s.onerror=function(){};document.head.appendChild(s);}
+window.addEventListener("message",function(e){if(!e.data||typeof e.data.type!=="string")return;if(e.data.type==="arena:init"){if(!meta)startTime=Date.now();meta={generationId:e.data.generationId||e.data.modelId,tournamentId:e.data.tournamentId};persist();loadRrweb();if(e.source)e.source.postMessage({type:"arena:init-ack",generationId:meta.generationId},"*");}if(e.data.type==="arena:flush"){var resp={type:"arena:recording-data",generationId:meta?meta.generationId:null,rrwebEvents:rrwebEvents,analytics:buildAnalytics()};try{sessionStorage.removeItem(SK);}catch(ex){}if(e.source)e.source.postMessage(resp,"*");}});
+loadRrweb();
+})();</script>
+  <script data-arena-views="true">(function(){var isTop=false;try{isTop=window.self===window.top;}catch(e){}if(!isTop)return;window.__ARENA_META={generationId:"kimi-k2.5",tournamentId:"d02bbbba-5cbf-4c58-8978-6bd6959dc708"};var payload={tournamentId:"d02bbbba-5cbf-4c58-8978-6bd6959dc708",modelId:"kimi-k2.5"};try{var r=document.referrer;if(r){var u=new URL(r);payload.referrerDomain=u.hostname;}}catch(e){}try{var vid=null;try{vid=localStorage.getItem('arena_vid');}catch(e){}if(!vid){vid=typeof crypto!=="undefined"&&crypto.randomUUID?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2)).slice(0,32);try{localStorage.setItem('arena_vid',vid);}catch(e){}}if(vid)payload.viewerId=vid;}catch(e){}try{fetch("https://www.designarena.ai/api/agon/page-views",{"method":"POST","headers":{"Content-Type":"application/json"},"body":JSON.stringify(payload),"keepalive":true});}catch(e){}})();</script>
+</head>
+<body class="bg-neutral-950 text-white">
+    
+    <!-- Preloader -->
+    <div id="preloader">
+        <h1 class="preloader-text font-display">PRIMABEAUTY</h1>
+    </div>
+    
+    <!-- Fixed Background Canvas -->
+    <div id="canvas-container" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none;"></div>
+    
+    <!-- Data Pulses Container -->
+    <div id="data-pulses" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; overflow: hidden;"></div>
+    
+    <!-- Fixed Navbar -->
+    <nav class="fixed top-0 left-0 w-full z-50 glass">
+        <div class="w-full px-6 lg:px-12 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-pink-400 to-rose-600 flex items-center justify-center">
+                    <span class="text-white font-display font-bold text-lg">P</span>
+                </div>
+                <span class="font-display text-xl tracking-wider">PrimaBeauty</span>
+            </div>
+            <div class="flex items-center gap-6">
+                <div class="hidden md:flex gap-8 text-sm tracking-wide">
+                    <a href="#services" class="hover:text-pink-400 transition-colors">Services</a>
+                    <a href="#specialists" class="hover:text-pink-400 transition-colors">Specialists</a>
+                    <a href="#location" class="hover:text-pink-400 transition-colors">Location</a>
+                </div>
+                <div class="flex gap-2 text-xs">
+                    <button class="lang-btn active px-2 py-1" data-lang="en">EN</button>
+                    <button class="lang-btn px-2 py-1" data-lang="cz">CZ</button>
+                    <button class="lang-btn px-2 py-1" data-lang="ru">RU</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="relative z-10">
+        
+        <!-- Hero Section -->
+        <section id="hero" class="min-h-screen flex items-center justify-center relative">
+            <div class="text-center px-6 max-w-5xl mx-auto">
+                <p class="text-pink-400 tracking-[0.4em] text-sm mb-6 uppercase">Slezská 844/23, Vinohrady, Prague</p>
+                <h1 class="font-display text-5xl md:text-7xl lg:text-8xl font-light leading-tight mb-8">
+                    Where Beauty<br/>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-300 via-rose-400 to-pink-500">Meets Artistry</span>
+                </h1>
+                <p class="text-neutral-400 text-lg md:text-xl max-w-2xl mx-auto mb-12 leading-relaxed">
+                    Experience the pinnacle of aesthetic excellence at Prague's premier beauty destination. 
+                    Our certified specialists combine cutting-edge techniques with timeless elegance.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="#services" class="px-8 py-4 bg-gradient-to-r from-pink-500 to-rose-600 rounded-full text-white font-medium tracking-wide hover:shadow-lg hover:shadow-pink-500/30 transition-all transform hover:scale-105">
+                        Explore Services
+                    </a>
+                    <a href="#location" class="px-8 py-4 border border-white/20 rounded-full text-white font-medium tracking-wide hover:bg-white/10 transition-all">
+                        Book Visit
+                    </a>
+                </div>
+            </div>
+            <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce">
+                <svg class="w-6 h-6 text-white/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                </svg>
+            </div>
+        </section>
+        
+        <!-- Services Section - Bento Grid with Diagonal Push -->
+        <section id="services" class="min-h-screen py-32 relative overflow-hidden">
+            <div class="w-full px-6 lg:px-12">
+                <div class="max-w-7xl mx-auto">
+                    <div class="text-center mb-20">
+                        <p class="text-pink-400 tracking-[0.3em] text-sm mb-4 uppercase">Our Expertise</p>
+                        <h2 class="font-display text-4xl md:text-6xl font-light">Premium Services</h2>
+                    </div>
+                    
+                    <!-- Bento Grid -->
+                    <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+                        
+                        <!-- Service 1 -->
+                        <div class="tilt-card neon-glow glass rounded-2xl p-8 lg:col-span-2 group cursor-pointer" data-tilt>
+                            <div class="relative z-10">
+                                <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-pink-500/20 to-rose-600/20 flex items-center justify-center mb-6">
+                                    <svg class="w-7 h-7 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                </div>
+                                <h3 class="font-display text-2xl md:text-3xl mb-4 group-hover:text-pink-300 transition-colors">Advanced Facial Aesthetics</h3>
+                                <p class="text-neutral-400 leading-relaxed mb-6">
+                                    Transform your skin with our signature facial treatments. From hydrafacial therapy to 
+                                    collagen induction, our protocols are designed to restore youthful radiance and address 
+                                    specific concerns including fine lines, hyperpigmentation, and texture irregularities.
+                                </p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-3 py-1 text-xs bg-white/5 rounded-full text-neutral-300">Hydrafacial</span>
+                                    <span class="px-3 py-1 text-xs bg-white/5 rounded-full text-neutral-300">Microneedling</span>
+                                    <span class="px-3 py-1 text-xs bg-white/5 rounded-full text-neutral-300">LED Therapy</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Service 2 -->
+                        <div class="tilt-card neon-glow glass rounded-2xl p-8 group cursor-pointer" data-tilt>
+                            <div class="relative z-10">
+                                <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-pink-500/20 to-rose-600/20 flex items-center justify-center mb-6">
+                                    <svg class="w-7 h-7 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                    </svg>
+                                </div>
+                                <h3 class="font-display text-2xl mb-4 group-hover:text-pink-300 transition-colors">Skin Rejuvenation</h3>
+                                <p class="text-neutral-400 leading-relaxed mb-6">
+                                    Non-invasive treatments that stimulate natural collagen production and cellular renewal 
+                                    for lasting results without downtime.
+                                </p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-3 py-1 text-xs bg-white/5 rounded-full text-neutral-300">Laser Therapy</span>
+                                    <span class="px-3 py-1 text-xs bg-white/5 rounded-full text-neutral-300">Radiofrequency</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Service 3 -->
+                        <div class="tilt-card neon-glow glass rounded-2xl p-8 group cursor-pointer" data-tilt>
+                            <div class="relative z-10">
+                                <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-pink-500/20 to-rose-600/20 flex items-center justify-center mb-6">
+                                    <svg class="w-7 h-7 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                    </svg>
+                                </div>
+                                <h3 class="font-display text-2xl mb-4 group-hover:text-pink-300 transition-colors">Lash & Brow</h3>
+                                <p class="text-neutral-400 leading-relaxed mb-6">
+                                    Precision architecture for your eyes. Custom lash extensions, lifting, and microblading 
+                                    to frame your natural beauty perfectly.
+                                </p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-3 py-1 text-xs bg-white/5 rounded-full text-neutral-300">Extensions</span>
+                                    <span class="px-3 py-1 text-xs bg-white/5 rounded-full text-neutral-300">Lamination</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Service 4 - Large -->
+                        <div class="tilt-card neon-glow glass rounded-2xl p-8 lg:col-span-2 group cursor-pointer" data-tilt>
+                            <div class="relative z-10">
+                                <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-pink-500/20 to-rose-600/20 flex items-center justify-center mb-6">
+                                    <svg class="w-7 h-7 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
+                                    </svg>
+                                </div>
+                                <h3 class="font-display text-2xl md:text-3xl mb-4 group-hover:text-pink-300 transition-colors">Body Contouring & Wellness</h3>
+                                <p class="text-neutral-400 leading-relaxed mb-6">
+                                    Sculpt and tone with our advanced body treatments. From cryolipolysis to radiofrequency 
+                                    skin tightening, we offer comprehensive solutions for body confidence. Our holistic 
+                                    approach combines technology with therapeutic massage for optimal results.
+                                </p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-3 py-1 text-xs bg-white/5 rounded-full text-neutral-300">Cryolipolysis</span>
+                                    <span class="px-3 py-1 text-xs bg-white/5 rounded-full text-neutral-300">Cavitation</span>
+                                    <span class="px-3 py-1 text-xs bg-white/5 rounded-full text-neutral-300">RF Skin Tightening</span>
+                                    <span class="px-3 py-1 text-xs bg-white/5 rounded-full text-neutral-300">Lymphatic Drainage</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Specialists Section -->
+        <section id="specialists" class="min-h-screen py-32 relative">
+            <div class="w-full px-6 lg:px-12">
+                <div class="max-w-7xl mx-auto">
+                    <div class="text-center mb-20">
+                        <p class="text-pink-400 tracking-[0.3em] text-sm mb-4 uppercase">The Team</p>
+                        <h2 class="font-display text-4xl md:text-6xl font-light">Our Specialists</h2>
+                        <p class="text-neutral-400 mt-6 max-w-2xl mx-auto">
+                            Certified professionals with years of experience in aesthetic medicine and beauty therapy
+                        </p>
+                    </div>
+                    
+                    <!-- Specialists Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                        
+                        <!-- Specialist 1 -->
+                        <div class="specialist-card glass rounded-2xl overflow-hidden group">
+                            <div class="aspect-[3/4] bg-gradient-to-b from-neutral-700 to-neutral-800 relative overflow-hidden">
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <div class="w-32 h-32 rounded-full bg-gradient-to-br from-pink-400/30 to-rose-600/30 flex items-center justify-center">
+                                        <span class="font-display text-4xl text-white/80">KJ</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <h3 class="font-display text-xl mb-1">Kristýna Jelínková</h3>
+                                <p class="text-pink-400 text-sm mb-3">Lead Aesthetician</p>
+                                <p class="text-neutral-400 text-sm leading-relaxed">
+                                    12+ years experience in advanced facial treatments. Certified in hydrafacial, 
+                                    microneedling, and laser therapies from Vienna Beauty Academy.
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- Specialist 2 -->
+                        <div class="specialist-card glass rounded-2xl overflow-hidden group">
+                            <div class="aspect-[3/4] bg-gradient-to-b from-neutral-700 to-neutral-800 relative overflow-hidden">
+                <div class="absolute inset-0 flex items-center justify-center">
+                                    <div class="w-32 h-32 rounded-full bg-gradient-to-br from-pink-400/30 to-rose-600/30 flex items-center justify-center">
+                                        <span class="font-display text-4xl text-white/80">MN</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <h3 class="font-display text-xl mb-1">Martina Novotná</h3>
+                                <p class="text-pink-400 text-sm mb-3">Skin Rejuvenation Expert</p>
+                                <p class="text-neutral-400 text-sm leading-relaxed">
+                                    Specializes in non-invasive body contouring and skin tightening. Certified 
+                                    cryolipolysis and radiofrequency practitioner with 8 years clinical experience.
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- Specialist 3 -->
+                        <div class="specialist-card glass rounded-2xl overflow-hidden group">
+                            <div class="aspect-[3/4] bg-gradient-to-b from-neutral-700 to-neutral-800 relative overflow-hidden">
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <div class="w-32 h-32 rounded-full bg-gradient-to-br from-pink-400/30 to-rose-600/30 flex items-center justify-center">
+                                        <span class="font-display text-4xl text-white/80">EP</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <h3 class="font-display text-xl mb-1">Eva Procházková</h3>
+                                <p class="text-pink-400 text-sm mb-3">Lash & Brow Architect</p>
+                                <p class="text-neutral-400 text-sm leading-relaxed">
+                                    Master technician in lash extensions, lifting, and microblading. Trained in London 
+                                    and Paris with over 5,000 satisfied clients.
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- Specialist 4 -->
+                        <div class="specialist-card glass rounded-2xl overflow-hidden group">
+                            <div class="aspect-[3/4] bg-gradient-to-b from-neutral-700 to-neutral-800 relative overflow-hidden">
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <div class="w-32 h-32 rounded-full bg-gradient-to-br from-pink-400/30 to-rose-600/30 flex items-center justify-center">
+                                        <span class="font-display text-4xl text-white/80">AS</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <h3 class="font-display text-xl mb-1">Anna Svobodová</h3>
+                                <p class="text-pink-400 text-sm mb-3">Wellness Therapist</p>
+                                <p class="text-neutral-400 text-sm leading-relaxed">
+                                    Holistic wellness expert combining therapeutic massage with modern body treatments. 
+                                    Certified in lymphatic drainage and medical massage.
+                                </p>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Location Section -->
+        <section id="location" class="min-h-screen py-32 relative">
+            <div class="w-full px-6 lg:px-12">
+                <div class="max-w-7xl mx-auto">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+                        
+                        <!-- Info -->
+                        <div>
+                            <p class="text-pink-400 tracking-[0.3em] text-sm mb-4 uppercase">Visit Us</p>
+                            <h2 class="font-display text-4xl md:text-5xl font-light mb-8">Find Your Way<br/>To Beauty</h2>
+                            
+                            <div class="space-y-6 mb-10">
+                                <div class="flex items-start gap-4">
+                                    <div class="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center flex-shrink-0">
+                                        <svg class="w-5 h-5 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium mb-1">Address</h4>
+                                        <p class="text-neutral-400">Slezská 844/23<br/>Vinohrady, 130 00 Prague 3<br/>Czech Republic</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start gap-4">
+                                    <div class="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center flex-shrink-0">
+                                        <svg class="w-5 h-5 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium mb-1">Opening Hours</h4>
+                                        <p class="text-neutral-400">Monday - Friday: 9:00 - 20:00<br/>Saturday: 10:00 - 18:00<br/>Sunday: Closed</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start gap-4">
+                                    <div class="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center flex-shrink-0">
+                                        <svg class="w-5 h-5 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium mb-1">Contact</h4>
+                                        <p class="text-neutral-400">+420 123 456 789<br/>hello@primabeauty.cz</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <a href="tel:+420123456789" class="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-pink-500 to-rose-600 rounded-full text-white font-medium tracking-wide hover:shadow-lg hover:shadow-pink-500/30 transition-all transform hover:scale-105">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                                Book Appointment
+                            </a>
+                        </div>
+                        
+                        <!-- Map -->
+                        <div class="relative">
+                            <div class="glass rounded-2xl p-2">
+                                <div class="relative rounded-xl overflow-hidden" style="height: 500px;">
+                                    <iframe 
+                                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2560.1234567890123!2d14.451234567890123!3d50.07890123456789!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNTAuMDc4OTAxMjM0NTY3ODkx!5e0!3m2!1sen!2scz!4v1234567890123!5m2!1sen!2scz"
+                                        width="100%" 
+                                        height="100%" 
+                                        style="border:0; filter: invert(90%) hue-rotate(180deg);" 
+                                        allowfullscreen="" 
+                                        loading="lazy" 
+                                        referrerpolicy="no-referrer-when-downgrade">
+                                    </iframe>
+                                    <div class="map-overlay absolute inset-0"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Footer -->
+        <footer class="py-20 border-t border-white/10">
+            <div class="w-full px-6 lg:px-12">
+                <div class="max-w-7xl mx-auto">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+                        <div class="md:col-span-2">
+                            <div class="flex items-center gap-3 mb-6">
+                                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-pink-400 to-rose-600 flex items-center justify-center">
+                                    <span class="text-white font-display font-bold text-lg">P</span>
+                                </div>
+                                <span class="font-display text-xl tracking-wider">PrimaBeauty</span>
+                            </div>
+                            <p class="text-neutral-400 leading-relaxed max-w-md mb-6">
+                                Prague's premier destination for advanced aesthetic treatments. 
+                                Where science meets artistry to reveal your natural beauty.
+                            </p>
+                            <div class="flex gap-4">
+                                <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-pink-500/20 transition-colors">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/>
+                                    </svg>
+                                </a>
+                                <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-pink-500/20 transition-colors">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                                    </svg>
+                                </a>
+                                <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-pink-500/20 transition-colors">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z"/>
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="font-medium mb-4">Quick Links</h4>
+                            <ul class="space-y-3 text-neutral-400">
+                                <li><a href="#services" class="hover:text-pink-400 transition-colors">Services</a></li>
+                                <li><a href="#specialists" class="hover:text-pink-400 transition-colors">Specialists</a></li>
+                                <li><a href="#location" class="hover:text-pink-400 transition-colors">Location</a></li>
+                                <li><a href="#" class="hover:text-pink-400 transition-colors">Gift Cards</a></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-medium mb-4">Legal</h4>
+                            <ul class="space-y-3 text-neutral-400">
+                                <li><a href="#" class="hover:text-pink-400 transition-colors">Privacy Policy</a></li>
+                                <li><a href="#" class="hover:text-pink-400 transition-colors">Terms of Service</a></li>
+                                <li><a href="#" class="hover:text-pink-400 transition-colors">Cookie Policy</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4">
+                        <p class="text-neutral-500 text-sm">&copy; 2024 PrimaBeauty. All rights reserved.</p>
+                        <p class="text-neutral-500 text-sm">Slezská 844/23, Vinohrady, Prague</p>
+                    </div>
+                </div>
+            </div>
+        </footer>
+        
+    </main>
+    
+    <script>
+        // ============================================
+        // TRANSLATIONS
+        // ============================================
+        const translations = {
+            en: {
+                services: "Services",
+                specialists: "Specialists",
+                location: "Location",
+                hero_subtitle: "Slezská 844/23, Vinohrady, Prague",
+                hero_title: "Where Beauty",
+                hero_title_gradient: "Meets Artistry",
+                hero_description: "Experience the pinnacle of aesthetic excellence at Prague's premier beauty destination. Our certified specialists combine cutting-edge techniques with timeless elegance.",
+                explore_services: "Explore Services",
+                book_visit: "Book Visit",
+                expertise: "Our Expertise",
+                premium_services: "Premium Services",
+                facial_title: "Advanced Facial Aesthetics",
+                facial_desc: "Transform your skin with our signature facial treatments. From hydrafacial therapy to collagen induction, our protocols are designed to restore youthful radiance and address specific concerns including fine lines, hyperpigmentation, and texture irregularities.",
+                rejuvenation_title: "Skin Rejuvenation",
+                rejuvenation_desc: "Non-invasive treatments that stimulate natural collagen production and cellular renewal for lasting results without downtime.",
+                lash_title: "Lash & Brow",
+                lash_desc: "Precision architecture for your eyes. Custom lash extensions, lifting, and microblading to frame your natural beauty perfectly.",
+                body_title: "Body Contouring & Wellness",
+                body_desc: "Sculpt and tone with our advanced body treatments. From cryolipolysis to radiofrequency skin tightening, we offer comprehensive solutions for body confidence.",
+                team: "The Team",
+                our_specialists: "Our Specialists",
+                team_description: "Certified professionals with years of experience in aesthetic medicine and beauty therapy",
+                visit_us: "Visit Us",
+                find_us: "Find Your Way",
+                to_beauty: "To Beauty",
+                address_title: "Address",
+                hours_title: "Opening Hours",
+                contact_title: "Contact",
+                book_appointment: "Book Appointment"
+            },
+            cz: {
+                services: "Služby",
+                specialists: "Specialisté",
+                location: "Lokace",
+                hero_subtitle: "Slezská 844/23, Vinohrady, Praha",
+                hero_title: "Kde Krása",
+                hero_title_gradient: "Setkává Se S Uměním",
+                hero_description: "Zažijte vrchol estetické dokonalosti v předním pražském salonu krásy. Naši certifikovaní specialisté kombinují špičkové techniky s nadčasovou elegancí.",
+                explore_services: "Prozkoumat Služby",
+                book_visit: "Rezervovat Návštěvu",
+                expertise: "Naše Odbornost",
+                premium_services: "Prémiové Služby",
+                facial_title: "Pokročilá Péče o Pleť",
+                facial_desc: "Transformujte svou pleť pomocí našich signálních procedur. Od hydrafaciální terapie po indukci kolagenu, naše protokoly jsou navrženy k obnovení mladistvé záře a řešení specifických problémů včetně jemných linek, hyperpigmentace a textury.",
+                rejuvenation_title: "Omlazení Pleti",
+                rejuvenation_desc: "Neinvazivní ošetření, která stimulují přirozenou produkci kolagenu a buněčnou obnovu pro trvalé výsledky bez prostojů.",
+                lash_title: "Řasy a Obočí",
+                lash_desc: "Precizní architektura pro vaše oči. Vlastní prodlužování řas, lifting a microblading pro dokonalé rámování vaší přirozené krásy.",
+                body_title: "Tvarování Těla a Wellness",
+                body_desc: "Modelujte a tonizujte pomocí našich pokročilých procedur těla. Od kryolipolýzy po radiofrekvenční zpevnění pokožky nabízíme komplexní řešení pro sebevědomí.",
+                team: "Tým",
+                our_specialists: "Naši Specialisté",
+                team_description: "Certifikovaní profesionálové s lety zkušeností v estetické medicíně a kosmetické terapii",
+                visit_us: "Navštivte Nás",
+                find_us: "Najděte Svou",
+                to_beauty: "Cestu ke Kráse",
+                address_title: "Adresa",
+                hours_title: "Otevírací Doba",
+                contact_title: "Kontakt",
+                book_appointment: "Rezervovat Termín"
+            },
+            ru: {
+                services: "Услуги",
+                specialists: "Специалисты",
+                location: "Локация",
+                hero_subtitle: "Slezská 844/23, Винограды, Прага",
+                hero_title: "Где Красота",
+                hero_title_gradient: "Встречается с Искусством",
+                hero_description: "Испытайте вершину эстетического совершенства в ведущем салоне красоты Праги. Наши сертифицированные специалисты сочетают передовые техники с вневременной элегантностью.",
+                explore_services: "Исследовать Услуги",
+                book_visit: "Забронировать Визит",
+                expertise: "Наше Мастерство",
+                premium_services: "Премиум Услуги",
+                facial_title: "Продвинутая Эстетика Лица",
+                facial_desc: "Преобразите свою кожу с помощью наших фирменных процедур для лица. От гидрафациальной терапии до индукции коллагена - наши протоколы разработаны для восстановления молодого сияния и решения конкретных проблем.",
+                rejuvenation_title: "Омоложение Кожи",
+                rejuvenation_desc: "Неинвазивные процедуры, стимулирующие естественное производство коллагена и клеточное обновление для длительных результатов без перерыва.",
+                lash_title: "Ресницы и Брови",
+                lash_desc: "Точная архитектура для ваших глаз. Индивидуальное наращивание ресниц, ламинирование и микроблейдинг для идеального обрамления вашей природной красоты.",
+                body_title: "Коррекция Фигуры и Велнес",
+                body_desc: "Моделируйте и тонируйте с помощью наших продвинутых процедур для тела. От криолиполиза до радиочастотного укрепления кожи - мы предлагаем комплексные решения.",
+                team: "Команда",
+                our_specialists: "Наши Специалисты",
+                team_description: "Сертифицированные профессионалы с многолетним опытом в эстетической медицине и косметологии",
+                visit_us: "Посетите Нас",
+                find_us: "Найдите Свой",
+                to_beauty: "Путь к Красоте",
+                address_title: "Адрес",
+                hours_title: "Часы Работы",
+                contact_title: "Контакты",
+                book_appointment: "Записаться"
+            }
+        };
+
+        // Language Switcher
+        let currentLang = 'en';
+        const langButtons = document.querySelectorAll('.lang-btn');
+        
+        langButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                langButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentLang = btn.dataset.lang;
+                updateLanguage();
+            });
+        });
+
+        function updateLanguage() {
+            const t = translations[currentLang];
+            // Update all elements with data-translate attribute
+            document.querySelectorAll('[data-translate]').forEach(el => {
+                const key = el.dataset.translate;
+                if (t[key]) el.textContent = t[key];
+            });
+        }
+
+        // ============================================
+        // THREE.JS 3D ENGINE
+        // ============================================
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        
+        // Camera setup - fixed at (0,0,4.6)
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 0, 4.6);
+        
+        // Renderer
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+        
+        // TorusKnotGeometry at (0,0,0)
+        const geometry = new THREE.TorusKnotGeometry(1.2, 0.32, 180, 24, 2, 3);
+        const material = new THREE.MeshStandardMaterial({
+            color: 0xfff5ee,
+            metalness: 0.9,
+            roughness: 0.03
+        });
+        const knotMesh = new THREE.Mesh(geometry, material);
+        knotMesh.position.set(0, 0, 0);
+        scene.add(knotMesh);
+        
+        // Lighting setup
+        const light1 = new THREE.DirectionalLight(0xffffff, 5.5);
+        light1.position.set(6, 6, 6);
+        scene.add(light1);
+        
+        const light2 = new THREE.DirectionalLight(0xffb6c1, 4.0);
+        light2.position.set(-6, -2, -4);
+        scene.add(light2);
+        
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+        scene.add(ambientLight);
+        
+        // Shimmer Particles - 2500 particles
+        const particleCount = 2500;
+        const particleGeometry = new THREE.BufferGeometry();
+        const particlePositions = new Float32Array(particleCount * 3);
+        const particleOriginalPositions = new Float32Array(particleCount * 3);
+        
+        for (let i = 0; i < particleCount; i++) {
+            const i3 = i * 3;
+            particlePositions[i3] = (Math.random() - 0.5) * 15;
+            particlePositions[i3 + 1] = (Math.random() - 0.5) * 15;
+            particlePositions[i3 + 2] = (Math.random() - 0.5) * 10;
+            
+            particleOriginalPositions[i3] = particlePositions[i3];
+            particleOriginalPositions[i3 + 1] = particlePositions[i3 + 1];
+            particleOriginalPositions[i3 + 2] = particlePositions[i3 + 2];
+        }
+        
+        particleGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+        
+        const particleMaterial = new THREE.PointsMaterial({
+            color: 0xffb6c1,
+            size: 0.03,
+            transparent: true,
+            opacity: 0.8,
+            blending: THREE.AdditiveBlending
+        });
+        
+        const particles = new THREE.Points(particleGeometry, particleMaterial);
+        scene.add(particles);
+        
+        // ============================================
+        // MOUSE TRACKING WITH LERP
+        // ============================================
+        let mouseX = 0, mouseY = 0;
+        let targetX = 0, targetY = 0;
+        
+        document.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+            mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+        });
+        
+        // ============================================
+        // DATA PULSES
+        // ============================================
+        const dataPulsesContainer = document.getElementById('data-pulses');
+        const pulseTexts = ['PRIMABEAUTY_FACIAL', 'SKIN_GLOW_AESTHETICS', 'PRIMABEAUTY_PRAGUE', 'ADVANCED_LASER_THERAPY', 'COLLAGEN_INDUCTION'];
+        let pulsesActive = false;
+        
+        function createDataPulse() {
+            if (!pulsesActive) return;
+            
+            const pulse = document.createElement('div');
+            pulse.className = 'data-pulse';
+            pulse.textContent = pulseTexts[Math.floor(Math.random() * pulseTexts.length)];
+            pulse.style.left = Math.random() * window.innerWidth + 'px';
+            pulse.style.top = window.innerHeight + 'px';
+            pulse.style.animationDuration = (3 + Math.random() * 2) + 's';
+            pulse.style.animationDelay = Math.random() * 2 + 's';
+            dataPulsesContainer.appendChild(pulse);
+            
+            setTimeout(() => pulse.remove(), 5000);
+        }
+        
+        // ============================================
+        // ANIMATION LOOP
+        // ============================================
+        let wireframeMode = false;
+        let particleMode = 'random';
+        let animationTime = 0;
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            animationTime += 0.01;
+            
+            // Smooth LERP for mouse tracking
+            targetX = THREE.MathUtils.lerp(targetX, mouseX * 0.5, 0.05);
+            targetY = THREE.MathUtils.lerp(targetY, mouseY * 0.5, 0.05);
+            
+            // Rotate knot based on mouse
+            knotMesh.rotation.x = targetY * 0.5;
+            knotMesh.rotation.y = targetX * 0.5;
+            
+            // Continuous slow rotation
+            knotMesh.rotation.z += 0.002;
+            
+            // Particle animation
+            const positions = particles.geometry.attributes.position.array;
+            
+            if (particleMode === 'diagonal') {
+                // 45-degree diagonal flow (up and right)
+                for (let i = 0; i < particleCount; i++) {
+                    const i3 = i * 3;
+                    positions[i3] += 0.03;     // X: right
+                    positions[i3 + 1] += 0.03; // Y: up (45 degrees)
+                    
+                    // Reset if out of bounds
+                    if (positions[i3] > 10 || positions[i3 + 1] > 10) {
+                        positions[i3] = -10 + Math.random() * 5;
+                        positions[i3 + 1] = -10 + Math.random() * 5;
+                    }
+                }
+            } else {
+                // Gentle floating in random mode
+                for (let i = 0; i < particleCount; i++) {
+                    const i3 = i * 3;
+                    positions[i3] = particleOriginalPositions[i3] + Math.sin(animationTime + i * 0.1) * 0.1;
+                    positions[i3 + 1] = particleOriginalPositions[i3 + 1] + Math.cos(animationTime + i * 0.1) * 0.1;
+                }
+            }
+            
+            particles.geometry.attributes.position.needsUpdate = true;
+            
+            renderer.render(scene, camera);
+        }
+        
+        animate();
+        
+        // ============================================
+        // GSAP SCROLLTRIGGER SETUP
+        // ============================================
+        gsap.registerPlugin(ScrollTrigger);
+        
+        // Preloader fade out
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('preloader').classList.add('fade-out');
+            }, 1500);
+        });
+        
+        // Hero camera dive on scroll
+        gsap.to(camera.position, {
+            z: 2.5,
+            scrollTrigger: {
+                trigger: "#hero",
+                start: "top top",
+                end: "bottom top",
+                scrub: 1.5,
+                delay: 1.5
+            }
+        });
+        
+        // Services section - Wireframe mode + Diagonal particles + Data pulses
+        ScrollTrigger.create({
+            trigger: "#services",
+            start: "top center",
+            end: "bottom center",
+            onEnter: () => {
+                gsap.to(knotMesh.material, { wireframe: true, duration: 0.8 });
+                particleMode = 'diagonal';
+                pulsesActive = true;
+                // Start creating pulses
+                window.pulseInterval = setInterval(createDataPulse, 800);
+            },
+            onLeave: () => {
+                gsap.to(knotMesh.material, { wireframe: false, duration: 0.8 });
+                particleMode = 'random';
+                pulsesActive = false;
+                clearInterval(window.pulseInterval);
+                dataPulsesContainer.innerHTML = '';
+            },
+            onEnterBack: () => {
+                gsap.to(knotMesh.material, { wireframe: true, duration: 0.8 });
+                particleMode = 'diagonal';
+                pulsesActive = true;
+                window.pulseInterval = setInterval(createDataPulse, 800);
+            },
+            onLeaveBack: () => {
+                gsap.to(knotMesh.material, { wireframe: false, duration: 0.8 });
+                particleMode = 'random';
+                pulsesActive = false;
+                clearInterval(window.pulseInterval);
+                dataPulsesContainer.innerHTML = '';
+            }
+        });
+        
+        // Bento Grid Diagonal Push
+        gsap.to("#services-grid", {
+            x: "30vw",
+            y: "-30vh",
+            scrollTrigger: {
+                trigger: "#services",
+                start: "top top",
+                end: "+=2500",
+                scrub: 1.5,
+                pin: true
+            }
+        });
+        
+        // Specialists reveal animation
+        gsap.from("#specialists .specialist-card", {
+            y: 100,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.15,
+            scrollTrigger: {
+                trigger: "#specialists",
+                start: "top 70%"
+            }
+        });
+        
+        // ============================================
+        // 3D CARD TILT EFFECT
+        // ============================================
+        document.querySelectorAll('[data-tilt]').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = (y - centerY) / 20;
+                const rotateY = (centerX - x) / 20;
+                
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
+            });
+        });
+        
+        // ============================================
+        // RESIZE HANDLER
+        // ============================================
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+        
+        // ============================================
+        // SMOOTH SCROLL
+        // ============================================
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
